@@ -1,6 +1,5 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
-import '../../core/theme/tokens.dart';
 
 class SubTopicCard extends StatelessWidget {
   const SubTopicCard({
