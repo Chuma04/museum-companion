@@ -1,0 +1,206 @@
+name: livingstone_museum
+description: The Livingstone Museum tablet kiosk.
+publish_to: "none"
+version: 0.1.0+1
+
+environment:
+  sdk: ">=3.4.0 <4.0.0"
+  flutter: ">=3.24.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_riverpod: ^2.5.1
+  go_router: ^14.2.7
+  video_player: ^2.9.1
+  animations: ^2.0.11
+  shared_preferences: ^2.3.2
+  path_provider: ^2.1.4
+  path: ^1.9.1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^4.0.0
+  integration_test:
+    sdk: flutter
+  fake_async: ^1.3.3
+  flutter_launcher_icons: ^0.13.1
+  flutter_native_splash: ^2.4.1
+
+flutter_launcher_icons:
+  android: true
+  ios: false
+  image_path: "assets/branding/nmb-logo.png"
+  min_sdk_android: 28
+  adaptive_icon_background: "#FAF4E8"
+  adaptive_icon_foreground: "assets/branding/nmb-logo.png"
+
+flutter_native_splash:
+  color: "#FAF4E8"
+  image: assets/branding/nmb-logo.png
+  android_12:
+    color: "#FAF4E8"
+    image: assets/branding/nmb-logo.png
+  android: true
+  ios: false
+  web: false
+  fullscreen: true
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/branding/
+    - assets/logo/
+    - assets/content/
+    - assets/content/david_livingstone/
+    - assets/content/david_livingstone/sub_01_david_livingstone/
+    - assets/content/david_livingstone/sub_02_the_livingstone_museum_formall/
+    - assets/content/david_livingstone/sub_02_the_livingstone_museum_formall/images/
+    - assets/content/david_livingstone/sub_03_david_livingstone_perhaps_the_/
+    - assets/content/david_livingstone/sub_04_untitled/
+    - assets/content/david_livingstone/sub_04_untitled/images/
+    - assets/content/david_livingstone/sub_05_he_devotedly_endured_great_har/
+    - assets/content/david_livingstone/sub_05_he_devotedly_endured_great_har/images/
+    - assets/content/david_livingstone/sub_06_this_is_a_model_of_the_hut_whe/
+    - assets/content/david_livingstone/sub_06_this_is_a_model_of_the_hut_whe/images/
+    - assets/content/david_livingstone/sub_07_this_is_lulimala_river_where_d/
+    - assets/content/david_livingstone/sub_07_this_is_lulimala_river_where_d/images/
+    - assets/content/david_livingstone/sub_08_mupundu_tree_where_david_livin/
+    - assets/content/david_livingstone/sub_08_mupundu_tree_where_david_livin/images/
+    - assets/content/david_livingstone/sub_09_luwe_stream_used_to_transport_/
+    - assets/content/david_livingstone/sub_09_luwe_stream_used_to_transport_/images/
+    - assets/content/david_livingstone/sub_10_the_david_livingstone_cenotaph/
+    - assets/content/david_livingstone/sub_10_the_david_livingstone_cenotaph/images/
+    - assets/content/david_livingstone/sub_11_david_livingstone_s_works_in_z/
+    - assets/content/entomology/
+    - assets/content/entomology/sub_01_entomology_section_insects/
+    - assets/content/entomology/sub_01_entomology_section_insects/images/
+    - assets/content/entomology/sub_02_entomology_section/
+    - assets/content/entomology/sub_02_entomology_section/images/
+    - assets/content/entomology/sub_03_entomology_section/
+    - assets/content/entomology/sub_03_entomology_section/images/
+    - assets/content/entomology/sub_04_insects_of_zambia/
+    - assets/content/entomology/sub_05_lepidoptera_butterflies_and_mo/
+    - assets/content/entomology/sub_05_lepidoptera_butterflies_and_mo/images/
+    - assets/content/entomology/sub_06_lepidoptera_butterflies/
+    - assets/content/entomology/sub_06_lepidoptera_butterflies/images/
+    - assets/content/entomology/sub_07_lepidoptera_butterflies/
+    - assets/content/entomology/sub_07_lepidoptera_butterflies/images/
+    - assets/content/entomology/sub_08_orthoptera_crickets_and_grassh/
+    - assets/content/entomology/sub_08_orthoptera_crickets_and_grassh/images/
+    - assets/content/entomology/sub_09_odonata_dragonflies/
+    - assets/content/entomology/sub_09_odonata_dragonflies/images/
+    - assets/content/entomology/sub_10_hemiptera_the_true_bugs/
+    - assets/content/entomology/sub_10_hemiptera_the_true_bugs/images/
+    - assets/content/entomology/sub_11_hymenoptera_bees_wasps_and_ant/
+    - assets/content/entomology/sub_11_hymenoptera_bees_wasps_and_ant/images/
+    - assets/content/entomology/sub_12_hymenoptera_bees_wasps_and_ant/
+    - assets/content/entomology/sub_12_hymenoptera_bees_wasps_and_ant/images/
+    - assets/content/entomology/sub_13_coleoptera_beetles/
+    - assets/content/entomology/sub_13_coleoptera_beetles/images/
+    - assets/content/entomology/sub_14_coleoptera_beetles/
+    - assets/content/entomology/sub_14_coleoptera_beetles/images/
+    - assets/content/entomology/sub_15_mantodea_praying_mantises/
+    - assets/content/entomology/sub_15_mantodea_praying_mantises/images/
+    - assets/content/entomology/sub_16_neuroptera_lacewings/
+    - assets/content/entomology/sub_16_neuroptera_lacewings/images/
+    - assets/content/entomology/sub_17_diptera_the_flies/
+    - assets/content/entomology/sub_17_diptera_the_flies/images/
+    - assets/content/entomology/sub_18_flies_mosquitoes_and_malaria_d/
+    - assets/content/entomology/sub_18_flies_mosquitoes_and_malaria_d/images/
+    - assets/content/entomology/sub_19_malaria_vectors_in_zambia/
+    - assets/content/entomology/sub_19_malaria_vectors_in_zambia/images/
+    - assets/content/entomology/sub_20_vector_control_interventions/
+    - assets/content/entomology/sub_20_vector_control_interventions/images/
+    - assets/content/entomology/sub_21_vector_control_interventions/
+    - assets/content/entomology/sub_21_vector_control_interventions/images/
+    - assets/content/entomology/sub_22_malaria_case_trends/
+    - assets/content/entomology/sub_22_malaria_case_trends/images/
+    - assets/content/entomology/sub_23_malaria_case_trends/
+    - assets/content/entomology/sub_23_malaria_case_trends/images/
+    - assets/content/entomology/sub_24_malaria_case_trends/
+    - assets/content/entomology/sub_24_malaria_case_trends/images/
+    - assets/content/entomology/sub_25_zambia_s_efforts_to_combat_mal/
+    - assets/content/entomology/sub_25_zambia_s_efforts_to_combat_mal/images/
+    - assets/content/entomology/sub_beetles/
+    - assets/content/entomology/sub_beetles/images/
+    - assets/content/ethnography/
+    - assets/content/plant_diversity/
+    - assets/content/plant_diversity/sub_01_slide_2_4_must_form_the_introd/
+    - assets/content/plant_diversity/sub_02_plant_diversity_in_zambia/
+    - assets/content/plant_diversity/sub_03_zambia_s_vegetation_is_dominat/
+    - assets/content/plant_diversity/sub_03_zambia_s_vegetation_is_dominat/images/
+    - assets/content/plant_diversity/sub_04_western_zambezian_grasslands/
+    - assets/content/plant_diversity/sub_04_western_zambezian_grasslands/images/
+    - assets/content/plant_diversity/sub_05_slide_6_should_give_the_overvi/
+    - assets/content/plant_diversity/sub_06_zambia_is_home_to_a_rich_diver/
+    - assets/content/plant_diversity/sub_07_southern/
+    - assets/content/plant_diversity/sub_08_western/
+    - assets/content/plant_diversity/sub_09_north_western/
+    - assets/content/plant_diversity/sub_10_luapula/
+    - assets/content/plant_diversity/sub_11_northern/
+    - assets/content/plant_diversity/sub_12_muchinga/
+    - assets/content/plant_diversity/sub_13_eastern/
+    - assets/content/plant_diversity/sub_14_central/
+    - assets/content/plant_diversity/sub_15_copperbelt/
+    - assets/content/plant_diversity/sub_16_lusaka/
+    - assets/content/plant_diversity/sub_17_slide_18_21_another_tab_with_t/
+    - assets/content/plant_diversity/sub_18_importance_of_plant_life/
+    - assets/content/plant_diversity/sub_18_importance_of_plant_life/images/
+    - assets/content/plant_diversity/sub_19_4_soil_health_and_prevention_o/
+    - assets/content/plant_diversity/sub_19_4_soil_health_and_prevention_o/images/
+    - assets/content/plant_diversity/sub_20_8_cultural_and_recreational_im/
+    - assets/content/plant_diversity/sub_20_8_cultural_and_recreational_im/images/
+    - assets/content/plant_diversity/sub_21_11_pollination_and_crop_produc/
+    - assets/content/plant_diversity/sub_21_11_pollination_and_crop_produc/images/
+    - assets/content/plant_diversity/sub_22_slide_23_30_the_title_should_b/
+    - assets/content/plant_diversity/sub_23_threats_to_plant_life/
+    - assets/content/plant_diversity/sub_23_threats_to_plant_life/images/
+    - assets/content/plant_diversity/sub_24_2_invasive_species/
+    - assets/content/plant_diversity/sub_24_2_invasive_species/images/
+    - assets/content/plant_diversity/sub_25_3_overharvesting_and_unsustain/
+    - assets/content/plant_diversity/sub_25_3_overharvesting_and_unsustain/images/
+    - assets/content/plant_diversity/sub_26_4_fire_regimes/
+    - assets/content/plant_diversity/sub_26_4_fire_regimes/images/
+    - assets/content/plant_diversity/sub_27_5_genetic_erosion/
+    - assets/content/plant_diversity/sub_27_5_genetic_erosion/images/
+    - assets/content/plant_diversity/sub_28_8_urbanization_and_infrastruct/
+    - assets/content/plant_diversity/sub_28_8_urbanization_and_infrastruct/images/
+    - assets/content/plant_diversity/sub_29_land_degradation_and_soil_eros/
+    - assets/content/plant_diversity/sub_29_land_degradation_and_soil_eros/images/
+    - assets/content/plant_diversity/sub_30_6_climate_change/
+    - assets/content/plant_diversity/sub_30_6_climate_change/images/
+    - assets/content/plant_diversity/sub_31_slide_23_30_the_title_should_b/
+    - assets/content/plant_diversity/sub_32_conservation_measures/
+    - assets/content/plant_diversity/sub_32_conservation_measures/images/
+    - assets/content/plant_diversity/sub_33_protected_areas/
+    - assets/content/plant_diversity/sub_33_protected_areas/images/
+    - assets/content/plant_diversity/sub_34_protected_areas/
+    - assets/content/plant_diversity/sub_34_protected_areas/images/
+    - assets/content/plant_diversity/sub_35_protected_areas/
+    - assets/content/plant_diversity/sub_35_protected_areas/images/
+    - assets/content/plant_diversity/sub_36_protected_areas/
+    - assets/content/plant_diversity/sub_36_protected_areas/images/
+    - assets/content/plant_diversity/sub_37_conservation_measures/
+    - assets/content/plant_diversity/sub_37_conservation_measures/images/
+    - assets/content/plant_diversity/sub_38_education_and_awareness_campai/
+    - assets/content/plant_diversity/sub_39_economic_incentives_and_altern/
+    - assets/content/plant_diversity/sub_39_economic_incentives_and_altern/images/
+    - assets/content/plant_diversity/sub_40_my_expections_for_this_touch_s/
+    - assets/content/plant_diversity/sub_41_untitled/
+    - assets/content/plant_diversity/sub_42_untitled/
+    - assets/content/snakes_gallery/
+  fonts:
+    - family: Fraunces
+      fonts:
+        - asset: assets/fonts/Fraunces-Regular.ttf
+        - asset: assets/fonts/Fraunces-Bold.ttf
+          weight: 700
+    - family: Inter
+      fonts:
+        - asset: assets/fonts/Inter-Regular.ttf
+        - asset: assets/fonts/Inter-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/Inter-Bold.ttf
+          weight: 700
