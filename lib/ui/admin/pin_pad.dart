@@ -171,7 +171,7 @@ class _Key extends StatelessWidget {
                   )
                 : Text(
                     cell,
-                    style: TextStyle(
+                    style: const TextStyle(
                       fontFamily: 'Inter',
                       fontSize: 28,
                       fontWeight: FontWeight.w600,
