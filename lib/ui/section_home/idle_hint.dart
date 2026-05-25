@@ -139,43 +139,38 @@ class _IdleHintState extends State<IdleHint>
                 ),
               FadeTransition(
                 opacity: _pulseOpacity,
-                child: Container(
-                  height: _coreSize,
-                  constraints: const BoxConstraints(minWidth: _coreSize),
-                  padding: EdgeInsets.symmetric(
-                    horizontal: widget.label != null ? 20 : 0,
-                  ),
-                  decoration: BoxDecoration(
-                    shape: widget.label != null
-                        ? BoxShape.rectangle
-                        : BoxShape.circle,
-                    borderRadius: widget.label != null
-                        ? BorderRadius.circular(_coreSize / 2)
-                        : null,
-                    color: Colors.black.withValues(alpha: 0.32),
-                    border: Border.all(
-                      color: Tokens.parchment.withValues(alpha: 0.55),
-                      width: 1.5,
-                    ),
-                  ),
-                  child: Center(
-                    child: widget.label != null
-                        ? Text(
-                            widget.label!,
-                            style: TextStyle(
-                              color: Tokens.parchment.withValues(alpha: 0.95),
-                              fontSize: 20,
-                              fontWeight: FontWeight.w600,
-                              letterSpacing: 0.5,
-                            ),
-                          )
-                        : Icon(
+                child: widget.label != null
+                    ? Text(
+                        widget.label!,
+                        style: TextStyle(
+                          color: Tokens.parchment.withValues(alpha: 0.95),
+                          fontSize: 22,
+                          fontWeight: FontWeight.w600,
+                          letterSpacing: 0.5,
+                          shadows: const [
+                            Shadow(blurRadius: 10, color: Colors.black87),
+                          ],
+                        ),
+                      )
+                    : Container(
+                        width: _coreSize,
+                        height: _coreSize,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: Colors.black.withValues(alpha: 0.32),
+                          border: Border.all(
+                            color: Tokens.parchment.withValues(alpha: 0.55),
+                            width: 1.5,
+                          ),
+                        ),
+                        child: Center(
+                          child: Icon(
                             Icons.touch_app_outlined,
                             size: 36,
                             color: Tokens.parchment.withValues(alpha: 0.95),
                           ),
-                  ),
-                ),
+                        ),
+                      ),
               ),
             ],
           ),
