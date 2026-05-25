@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -6,6 +7,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/constants.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/theme/tokens.dart';
 import '../../models/section.dart';
 import '../../router/app_router.dart';
 import '../../router/routes.dart';
@@ -158,13 +160,15 @@ class _Body extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final repo = ref.read(contentRepositoryProvider);
     final overlayVisible = panel != PanelState.idle;
+    final videoPath = repo.resolveAssetPath(section.id, section.video);
+    final videoMissing = !File(videoPath).existsSync();
     return Stack(
       fit: StackFit.expand,
       children: [
         // Layer: video (full bleed)
         VideoBackdrop(
           sectionId: section.id,
-          videoFilePath: repo.resolveAssetPath(section.id, section.video),
+          videoFilePath: videoPath,
           posterFilePath: repo.resolveAssetPath(section.id, section.poster),
         ),
         // Layer: bottom darkening gradient
@@ -294,7 +298,62 @@ class _Body extends ConsumerWidget {
             ),
           ),
         ),
+        // Layer: video-missing banner (only if the section's video file is
+        // not on disk — guides staff to the Admin → Import videos flow).
+        if (videoMissing)
+          const Positioned(
+            top: 110,
+            left: 24,
+            right: 24,
+            child: SafeArea(
+              bottom: false,
+              child: Center(child: _VideoMissingBanner()),
+            ),
+          ),
       ],
+    );
+  }
+}
+
+class _VideoMissingBanner extends StatelessWidget {
+  const _VideoMissingBanner();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      constraints: const BoxConstraints(maxWidth: 640),
+      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
+      decoration: BoxDecoration(
+        color: Colors.black.withValues(alpha: 0.7),
+        borderRadius: BorderRadius.circular(28),
+        border: Border.all(
+          color: Tokens.orange.withValues(alpha: 0.65),
+          width: 1.2,
+        ),
+      ),
+      child: const Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(
+            Icons.videocam_off_outlined,
+            color: Tokens.orange,
+            size: 22,
+          ),
+          SizedBox(width: 12),
+          Flexible(
+            child: Text(
+              'Video missing for this gallery. Long-press the logo to open '
+              'Admin → Import videos.',
+              style: TextStyle(
+                color: Tokens.parchment,
+                fontSize: 14,
+                fontWeight: FontWeight.w500,
+                height: 1.3,
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
