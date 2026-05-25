@@ -1,9 +1,11 @@
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/constants.dart';
 import '../../data/tablet_config.dart';
+import '../../data/video_importer.dart';
 import '../../router/routes.dart';
 import '../../state/providers.dart';
 import 'pin_pad.dart';
@@ -79,6 +81,29 @@ class _FormState extends ConsumerState<_Form> {
     ref.invalidate(tabletConfigProvider);
     if (!mounted) return;
     context.go(Routes.section(_sectionId));
+  }
+
+  Future<void> _importVideos() async {
+    final picked = await FilePicker.platform.pickFiles(
+      allowMultiple: true,
+      type: FileType.custom,
+      allowedExtensions: const ['mp4', 'mov'],
+    );
+    if (picked == null || picked.files.isEmpty) return;
+    if (!mounted) return;
+    final importer = VideoImporter(repo: ref.read(contentRepositoryProvider));
+    final result = await showDialog<ImportResult>(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) =>
+          _ImportingDialog(files: picked.files, importer: importer),
+    );
+    if (!mounted || result == null) return;
+    ref.invalidate(contentProvider);
+    await showDialog<void>(
+      context: context,
+      builder: (_) => _ImportResultDialog(result: result),
+    );
   }
 
   Future<void> _confirmReset() async {
@@ -225,8 +250,23 @@ class _FormState extends ConsumerState<_Form> {
                       const _SectionHeader(
                         title: 'Maintenance',
                         subtitle:
-                            'Destructive — wipes external content and reseeds from the APK bundle.',
-                        destructive: true,
+                            'Replace gallery videos or roll content back to '
+                            'the bundled defaults.',
+                      ),
+                      const SizedBox(height: 12),
+                      FilledButton.tonalIcon(
+                        icon: const Icon(Icons.video_library_outlined),
+                        label: const Text('Import videos'),
+                        style: FilledButton.styleFrom(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 20,
+                            vertical: 14,
+                          ),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                        ),
+                        onPressed: _importVideos,
                       ),
                       const SizedBox(height: 12),
                       OutlinedButton.icon(
@@ -260,15 +300,10 @@ class _FormState extends ConsumerState<_Form> {
 }
 
 class _SectionHeader extends StatelessWidget {
-  const _SectionHeader({
-    required this.title,
-    required this.subtitle,
-    this.destructive = false,
-  });
+  const _SectionHeader({required this.title, required this.subtitle});
 
   final String title;
   final String subtitle;
-  final bool destructive;
 
   @override
   Widget build(BuildContext context) {
@@ -280,7 +315,7 @@ class _SectionHeader extends StatelessWidget {
           title,
           style: Theme.of(context).textTheme.titleMedium?.copyWith(
                 fontWeight: FontWeight.w600,
-                color: destructive ? scheme.error : scheme.onSurface,
+                color: scheme.onSurface,
               ),
         ),
         const SizedBox(height: 4),
@@ -289,6 +324,136 @@ class _SectionHeader extends StatelessWidget {
           style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                 color: scheme.onSurfaceVariant,
               ),
+        ),
+      ],
+    );
+  }
+}
+
+class _ImportingDialog extends StatefulWidget {
+  const _ImportingDialog({required this.files, required this.importer});
+
+  final List<PlatformFile> files;
+  final VideoImporter importer;
+
+  @override
+  State<_ImportingDialog> createState() => _ImportingDialogState();
+}
+
+class _ImportingDialogState extends State<_ImportingDialog> {
+  int _done = 0;
+  late final int _total = widget.files.length;
+
+  @override
+  void initState() {
+    super.initState();
+    _run();
+  }
+
+  Future<void> _run() async {
+    final result = await widget.importer.importFiles(
+      widget.files,
+      onProgress: (done, _) {
+        if (!mounted) return;
+        setState(() => _done = done);
+      },
+    );
+    if (!mounted) return;
+    Navigator.of(context).pop(result);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final progress = _total == 0 ? null : _done / _total;
+    return AlertDialog(
+      title: const Text('Importing videos'),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          LinearProgressIndicator(value: progress),
+          const SizedBox(height: 12),
+          Text('$_done of $_total imported'),
+        ],
+      ),
+    );
+  }
+}
+
+class _ImportResultDialog extends StatelessWidget {
+  const _ImportResultDialog({required this.result});
+
+  final ImportResult result;
+
+  static String _titleize(String id) => id
+      .split('_')
+      .map((s) => s.isEmpty ? s : '${s[0].toUpperCase()}${s.substring(1)}')
+      .join(' ');
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final hasImports = result.imported.isNotEmpty;
+    final hasSkipped = result.skipped.isNotEmpty;
+    return AlertDialog(
+      title: Text(hasImports ? 'Videos imported' : 'No videos imported'),
+      content: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 480),
+        child: SingleChildScrollView(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (hasImports) ...[
+                Text(
+                  'Successfully imported:',
+                  style: Theme.of(context).textTheme.titleSmall,
+                ),
+                const SizedBox(height: 6),
+                for (final id in result.imported)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 2),
+                    child: Text('• ${_titleize(id)}'),
+                  ),
+              ],
+              if (hasSkipped) ...[
+                if (hasImports) const SizedBox(height: 16),
+                Text(
+                  'Skipped:',
+                  style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                        color: scheme.error,
+                      ),
+                ),
+                const SizedBox(height: 6),
+                for (final s in result.skipped)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 4),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text('• ${s.name}'),
+                        Padding(
+                          padding: const EdgeInsets.only(left: 12, top: 2),
+                          child: Text(
+                            s.reason,
+                            style:
+                                Theme.of(context).textTheme.bodySmall?.copyWith(
+                                      color: scheme.onSurfaceVariant,
+                                    ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+              ],
+            ],
+          ),
+        ),
+      ),
+      actions: [
+        FilledButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: const Text('Done'),
         ),
       ],
     );
