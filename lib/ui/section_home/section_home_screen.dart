@@ -232,12 +232,15 @@ class _Body extends ConsumerWidget {
               duration: const Duration(milliseconds: 400),
               child: IgnorePointer(
                 ignoring: !overlayVisible,
-                child: GestureDetector(
-                  // A tap landing on the panel itself (including its padding)
-                  // means the visitor is interacting with the open panel —
-                  // keep it visible and reset the fade timer.
+                child: Listener(
+                  // Any pointer activity inside the panel — taps, drags,
+                  // scrolls through the cards, scrubber-thumb dragging — keeps
+                  // the panel alive. Re-arm the 5 s fade timer on every event,
+                  // not just `onTap`, so a long scroll through the cards
+                  // doesn't time out mid-interaction.
                   behavior: HitTestBehavior.opaque,
-                  onTap: onPanelTouch,
+                  onPointerDown: (_) => onPanelTouch(),
+                  onPointerMove: (_) => onPanelTouch(),
                   child: Padding(
                     padding: const EdgeInsets.only(bottom: 16),
                     child: switch (panel) {

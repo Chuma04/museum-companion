@@ -148,4 +148,36 @@ void main() {
     expect(find.byIcon(Icons.play_arrow_rounded), findsNothing);
     await _drainFadeTimer(tester);
   });
+
+  testWidgets(
+      'a drag inside the open panel resets the 5 s fade timer (scrolling cards stays alive)',
+      (tester) async {
+    await _pumpScreen(tester);
+    await _tapAtRatio(tester, 0.75);
+    expect(find.textContaining('Insects of southern Africa'), findsOneWidget);
+
+    // 4 s elapse — still 1 s short of the fade.
+    await tester.pump(const Duration(seconds: 4));
+    expect(find.textContaining('Insects of southern Africa'), findsOneWidget);
+
+    // Simulate a scroll-style drag inside the panel band. This produces
+    // pointer-down + pointer-move events the panel's Listener should consume
+    // to re-arm the fade timer.
+    final size = tester.getSize(find.byType(SectionHomeScreen));
+    final gesture = await tester.startGesture(
+      Offset(size.width * 0.7, size.height * 0.85),
+    );
+    await gesture.moveBy(const Offset(-60, 0));
+    await tester.pump();
+    await gesture.up();
+    await tester.pump();
+
+    // Another 4 s — fade timer was reset by the drag, so panel still open.
+    await tester.pump(const Duration(seconds: 4));
+    expect(find.textContaining('Insects of southern Africa'), findsOneWidget);
+
+    // 6 s total since the drag → fade timer fires, panel closes.
+    await tester.pump(const Duration(seconds: 2));
+    expect(find.textContaining('Insects of southern Africa'), findsNothing);
+  });
 }
