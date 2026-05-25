@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../core/theme/tokens.dart';
+
 class PinPad extends StatefulWidget {
   const PinPad({super.key, required this.expectedPin, required this.onSuccess});
   final String expectedPin;
@@ -153,9 +155,7 @@ class _Key extends StatelessWidget {
       width: _size,
       height: _size,
       child: Material(
-        color: isBackspace
-            ? scheme.surfaceContainerHigh
-            : scheme.secondaryContainer,
+        color: isBackspace ? scheme.surfaceContainerHigh : Tokens.orangeSoft,
         shape: const CircleBorder(),
         elevation: 0,
         child: InkWell(
@@ -175,7 +175,7 @@ class _Key extends StatelessWidget {
                       fontFamily: 'Inter',
                       fontSize: 28,
                       fontWeight: FontWeight.w600,
-                      color: scheme.onSecondaryContainer,
+                      color: Tokens.warmCharcoal,
                       letterSpacing: 0,
                     ),
                     semanticsLabel: cell,

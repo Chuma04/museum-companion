@@ -122,10 +122,9 @@ class _FormState extends ConsumerState<_Form> {
             children: [
               Card(
                 elevation: 0,
-                color: scheme.surfaceContainerLowest,
+                color: scheme.surfaceContainerHighest,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(20),
-                  side: BorderSide(color: scheme.outlineVariant),
                 ),
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(24, 24, 24, 16),
