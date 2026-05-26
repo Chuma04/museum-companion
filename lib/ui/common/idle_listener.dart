@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../data/tablet_config.dart';
 import '../../router/app_router.dart';
 import '../../router/routes.dart';
 import '../../state/providers.dart';
@@ -24,11 +25,15 @@ class _IdleListenerState extends ConsumerState<IdleListener>
     final controller = ref.read(idleTimerControllerProvider);
     _idleHandler = () => _onIdle();
     controller.addListener(_idleHandler);
-    // Sync configured duration once it's loaded.
+    // Initial duration sync: as soon as the tablet config first loads, push
+    // its idleDuration into the controller and arm the timer. Subsequent
+    // updates (admin save → invalidate) are picked up by the ref.listen in
+    // build() — fireImmediately would do both, but it's Riverpod 3.x only.
     Future(() async {
       final config = await ref.read(tabletConfigProvider.future);
+      if (!mounted) return;
       controller.updateDuration(config.idleDuration);
-      controller.start();
+      controller.reset();
     });
   }
 
@@ -66,6 +71,19 @@ class _IdleListenerState extends ConsumerState<IdleListener>
 
   @override
   Widget build(BuildContext context) {
+    // Re-sync the controller whenever the admin saves a new idle timeout.
+    // The admin form calls ref.invalidate(tabletConfigProvider) after Save,
+    // which re-runs the provider and fires this listener with the new value.
+    ref.listen<AsyncValue<TabletConfig>>(
+      tabletConfigProvider,
+      (prev, next) {
+        final config = next.valueOrNull;
+        if (config == null) return;
+        final controller = ref.read(idleTimerControllerProvider);
+        controller.updateDuration(config.idleDuration);
+        controller.reset();
+      },
+    );
     return Listener(
       behavior: HitTestBehavior.translucent,
       onPointerDown: (_) => ref.read(idleTimerControllerProvider).reset(),
