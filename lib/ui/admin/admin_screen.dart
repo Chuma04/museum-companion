@@ -7,6 +7,7 @@ import '../../core/constants.dart';
 import '../../data/tablet_config.dart';
 import '../../data/video_importer.dart';
 import '../../router/routes.dart';
+import '../../state/idle_timer_controller.dart';
 import '../../state/providers.dart';
 import 'pin_pad.dart';
 
@@ -23,6 +24,26 @@ class AdminScreen extends ConsumerStatefulWidget {
 
 class _AdminScreenState extends ConsumerState<AdminScreen> {
   bool _unlocked = false;
+  IdleTimerController? _idleTimer;
+
+  @override
+  void initState() {
+    super.initState();
+    // Hold off the global idle reset while admin is open. The file picker
+    // backgrounds the app, and on return the lifecycle handler would
+    // otherwise navigate the user straight to the section home. We cache
+    // the controller so dispose() can resume without touching `ref` (which
+    // is disallowed after the widget tree has been finalized).
+    final timer = ref.read(idleTimerControllerProvider);
+    timer.pause();
+    _idleTimer = timer;
+  }
+
+  @override
+  void dispose() {
+    _idleTimer?.resume();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {

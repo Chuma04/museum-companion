@@ -342,8 +342,7 @@ class _VideoMissingBanner extends StatelessWidget {
           SizedBox(width: 12),
           Flexible(
             child: Text(
-              'Video missing for this gallery. Long-press the logo to open '
-              'Admin → Import videos.',
+              'Video unavailable for this gallery.',
               style: TextStyle(
                 color: Tokens.parchment,
                 fontSize: 14,

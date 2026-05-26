@@ -41,7 +41,13 @@ class _IdleListenerState extends ConsumerState<IdleListener>
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed) _onIdle();
+    if (state != AppLifecycleState.resumed) return;
+    // Skip the auto-route-home when something legitimately backgrounded us —
+    // e.g. the file picker on the admin screen, which pauses the idle timer
+    // for its duration. Otherwise pressing back from the picker would dump
+    // the user out of admin onto the section home.
+    if (ref.read(idleTimerControllerProvider).isPaused) return;
+    _onIdle();
   }
 
   Future<void> _onIdle() async {

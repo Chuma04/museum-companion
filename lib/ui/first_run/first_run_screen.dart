@@ -104,10 +104,10 @@ class _SectionCard extends ConsumerWidget {
         },
         child: Padding(
           padding: const EdgeInsets.all(24),
-          child: Align(
-            alignment: Alignment.bottomLeft,
+          child: Center(
             child: Text(
               entry.title,
+              textAlign: TextAlign.center,
               style: Theme.of(context).textTheme.headlineLarge?.copyWith(
                     color: Tokens.orange,
                   ),
