@@ -1,0 +1,20 @@
+{
+  "slides": [
+    {
+      "image": "",
+      "title": "PLANT DIVERSITY IN ZAMBIA",
+      "body": "COMPOSITION, IMPORTANCE, THREATS AND OPPORTUNITIES"
+    },
+    {
+      "image": "images/02.jpg",
+      "title": "Ecological Regions",
+      "body": "Zambia\u2019s vegetation is dominated by the miombo, which is characterized by open woodland. The impact of wild fire and long history of human use, which influences the structure and distribution of vegetation, complicates the classification of woodland vegetation into easily definable groups. However, despite these difficulties, the main dry forests and woodlands found in Zambia can still be separated into Miombo, Kalahari, Mopane and Munga or Mixed woodlands. A significant area of dry evergreen forests is also found in the country. The map shows the distribution of the major vegetation regions of the country."
+    },
+    {
+      "image": "images/03.jpg",
+      "title": "",
+      "body": "",
+      "layout": "imageHero"
+    }
+  ]
+}

@@ -23,6 +23,10 @@ final sectionByIdProvider = Provider.family<Section?, String>((ref, sectionId) {
   return content?.sectionsById[sectionId];
 });
 
+/// Horizontal scroll offset for section-home topic cards (restored after back).
+final sectionHomeTopicsScrollProvider =
+    StateProvider.family<double, String>((ref, sectionId) => 0);
+
 final idleTimerControllerProvider =
     ChangeNotifierProvider<IdleTimerController>((ref) {
   // ChangeNotifierProvider auto-disposes the returned notifier — no need
@@ -31,8 +35,7 @@ final idleTimerControllerProvider =
   return IdleTimerController(duration: K.defaultIdleDuration);
 });
 
-final videoControllerCacheProvider = Provider<VideoControllerCache>((ref) {
-  final cache = VideoControllerCache();
-  ref.onDispose(cache.disposeAll);
-  return cache;
+final videoControllerCacheProvider =
+    ChangeNotifierProvider<VideoControllerCache>((ref) {
+  return VideoControllerCache();
 });

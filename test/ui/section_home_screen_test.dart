@@ -55,8 +55,10 @@ class _FakeRepo implements ContentRepository {
     String relativeAssetPath,
   ) =>
       '/tmp/$relativeAssetPath';
+
   @override
-  Future<void> resetFromBundle() async {}
+  String resolveSubTopicThumbnailPath(String sectionId, String topicId) =>
+      '/tmp/poster.jpg';
 }
 
 // Pumps the SectionHomeScreen and lets the async content provider resolve.
@@ -99,10 +101,9 @@ Future<void> _tapAtRatio(
   await tester.pump(const Duration(milliseconds: 50));
 }
 
-// Drains the 5-second fade timer scheduled by SectionHomeScreen when a panel
-// opens. Call at the end of any test that opens a panel.
+// Drains the overlay fade timer (K.overlayVisibleDuration) when a panel opens.
 Future<void> _drainFadeTimer(WidgetTester tester) async {
-  await tester.pump(const Duration(seconds: 6));
+  await tester.pump(const Duration(seconds: 13));
 }
 
 void main() {
@@ -150,19 +151,17 @@ void main() {
   });
 
   testWidgets(
-      'a drag inside the open panel resets the 5 s fade timer (scrolling cards stays alive)',
+      'a drag inside the open panel resets the overlay fade timer',
       (tester) async {
     await _pumpScreen(tester);
     await _tapAtRatio(tester, 0.75);
     expect(find.textContaining('Insects of southern Africa'), findsOneWidget);
 
-    // 4 s elapse — still 1 s short of the fade.
-    await tester.pump(const Duration(seconds: 4));
+    // 10 s elapse — still short of the 12 s fade.
+    await tester.pump(const Duration(seconds: 10));
     expect(find.textContaining('Insects of southern Africa'), findsOneWidget);
 
-    // Simulate a scroll-style drag inside the panel band. This produces
-    // pointer-down + pointer-move events the panel's Listener should consume
-    // to re-arm the fade timer.
+    // Simulate a scroll-style drag inside the panel band.
     final size = tester.getSize(find.byType(SectionHomeScreen));
     final gesture = await tester.startGesture(
       Offset(size.width * 0.7, size.height * 0.85),
@@ -172,12 +171,12 @@ void main() {
     await gesture.up();
     await tester.pump();
 
-    // Another 4 s — fade timer was reset by the drag, so panel still open.
-    await tester.pump(const Duration(seconds: 4));
+    // 10 s after drag — timer was reset, panel still open.
+    await tester.pump(const Duration(seconds: 10));
     expect(find.textContaining('Insects of southern Africa'), findsOneWidget);
 
-    // 6 s total since the drag → fade timer fires, panel closes.
-    await tester.pump(const Duration(seconds: 2));
+    // 3 s later → 12 s since drag, panel closes.
+    await tester.pump(const Duration(seconds: 3));
     expect(find.textContaining('Insects of southern Africa'), findsNothing);
   });
 }

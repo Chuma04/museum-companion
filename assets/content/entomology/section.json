@@ -1,0 +1,26 @@
+{
+  "id": "entomology",
+  "title": "Entomology",
+  "intro": "",
+  "video": "video.mp4",
+  "poster": "poster.jpg",
+  "accent": "#C8581F",
+  "subTopics": [
+    "sub_01_entomology_section_insects",
+    "sub_04_insects_of_zambia",
+    "sub_05_lepidoptera_butterflies_and_mo",
+    "sub_08_orthoptera_crickets_and_grassh",
+    "sub_09_odonata_dragonflies",
+    "sub_10_hemiptera_the_true_bugs",
+    "sub_11_hymenoptera_bees_wasps_and_ant",
+    "sub_13_coleoptera_beetles",
+    "sub_15_mantodea_praying_mantises",
+    "sub_16_neuroptera_lacewings",
+    "sub_17_diptera_the_flies",
+    "sub_18_flies_mosquitoes_and_malaria_d",
+    "sub_19_malaria_vectors_in_zambia",
+    "sub_20_vector_control_interventions",
+    "sub_22_malaria_case_trends",
+    "sub_25_zambia_s_efforts_to_combat_mal"
+  ]
+}

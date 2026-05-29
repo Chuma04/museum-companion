@@ -1,0 +1,24 @@
+{
+  "slides": [
+    {
+      "image": "images/01.jpg",
+      "title": "Vector Control Interventions",
+      "body": "Zambia's malaria control strategy encompasses several key interventions: Long-Lasting Insecticide-Treated Nets (LLINs): mass distribution of insecticide-treated nets is conducted every 3 years. Indoor Residual Spraying (IRS): this method is safe, free, and highly effective; a small amount of insecticide is sprayed on walls to kill malaria-carrying mosquitoes without posing a risk to human health."
+    },
+    {
+      "image": "images/02.jpg",
+      "title": "Vector Control Interventions",
+      "body": "Zambia's malaria control strategy encompasses several key interventions: Long-Lasting Insecticide-Treated Nets (LLINs): mass distribution of insecticide-treated nets is conducted every 3 years. Indoor Residual Spraying (IRS): this method is safe, free, and highly effective; a small amount of insecticide is sprayed on walls to kill malaria-carrying mosquitoes without posing a risk to human health."
+    },
+    {
+      "image": "images/03.jpg",
+      "title": "Vector Control Interventions",
+      "body": "Entomological surveillance: monitoring vector densities and insecticide resistance is crucial. Zambia employs a National Insecticide Resistance Management Plan to guide these efforts. Community Health Worker (CHW) engagement: CHWs play a vital role in case investigation, treatment, and community education. For instance, in Eastern Province, CHWs were trained to implement malaria case investigations, testing and treating all household members within a 140-meter radius of a confirmed case."
+    },
+    {
+      "image": "images/04.jpg",
+      "title": "Vector Control Interventions",
+      "body": "Entomological surveillance: monitoring vector densities and insecticide resistance is crucial. Zambia employs a National Insecticide Resistance Management Plan to guide these efforts. Community Health Worker (CHW) engagement: CHWs play a vital role in case investigation, treatment, and community education. For instance, in Eastern Province, CHWs were trained to implement malaria case investigations, testing and treating all household members within a 140-meter radius of a confirmed case."
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "sections": [
+    {
+      "id": "david_livingstone",
+      "title": "David Livingstone",
+      "shortTitle": "David"
+    },
+    {
+      "id": "entomology",
+      "title": "Entomology",
+      "shortTitle": "Entomology"
+    },
+    {
+      "id": "ethnography",
+      "title": "Ethnography",
+      "shortTitle": "Ethnography"
+    },
+    {
+      "id": "plant_diversity",
+      "title": "Plant Diversity",
+      "shortTitle": "Plant"
+    },
+    {
+      "id": "snakes_gallery",
+      "title": "Snakes Gallery",
+      "shortTitle": "Snakes"
+    }
+  ]
+}

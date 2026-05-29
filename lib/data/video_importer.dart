@@ -29,11 +29,15 @@ class ImportResult {
   bool get isCancelled => imported.isEmpty && skipped.isEmpty;
 }
 
-/// Picks one or more video files via the platform file picker (Android SAF
-/// behind the scenes) and copies each one to `<content_root>/<section_id>/
-/// video.mp4` based on filename matching. Lets museum staff replace videos
-/// without needing `adb` — they drop the files in Downloads or onto a USB
-/// stick, then tap Import in the admin screen.
+/// Result of removing the section's `video.mp4`.
+class ClearVideoResult {
+  const ClearVideoResult({required this.removed});
+  final bool removed;
+}
+
+/// Copies a video file into `<content_root>/<section_id>/video.mp4` for the
+/// tablet's assigned gallery. Each tablet shows one gallery; importing replaces
+/// any previous video for that section.
 class VideoImporter {
   const VideoImporter({required this.repo, FilePicker? picker})
       : _picker = picker;
@@ -43,21 +47,109 @@ class VideoImporter {
 
   FilePicker get _filePicker => _picker ?? FilePicker.platform;
 
-  /// Opens the platform file picker, copies the selected videos into the
-  /// content folder, and returns a summary.
-  Future<ImportResult> pickAndImport() async {
+  /// Deletes `<content_root>/<section_id>/video.mp4` if it exists.
+  Future<ClearVideoResult> clearSectionVideo(String sectionId) async {
+    final dest = File(repo.resolveAssetPath(sectionId, 'video.mp4'));
+    if (!dest.existsSync()) return const ClearVideoResult(removed: false);
+    await dest.delete();
+    return const ClearVideoResult(removed: true);
+  }
+
+  static String describeImportError(Object error) {
+    if (error is FileSystemException) {
+      if (error.osError?.errorCode == 28) {
+        return 'Not enough storage on this tablet. Clear the current video, '
+            'then try importing again.';
+      }
+    }
+    return error.toString();
+  }
+
+  /// Opens the picker for a single video and copies it to [sectionId].
+  Future<ImportResult> pickAndImport({required String sectionId}) async {
     final result = await _filePicker.pickFiles(
-      allowMultiple: true,
+      allowMultiple: false,
       type: FileType.custom,
       allowedExtensions: const ['mp4', 'mov'],
     );
-    if (result == null) return const ImportResult.cancelled();
-    return importFiles(result.files);
+    if (result == null || result.files.isEmpty) {
+      return const ImportResult.cancelled();
+    }
+    return importFiles(result.files, targetSectionId: sectionId);
   }
 
-  /// Copies the given platform files into the content folder. Exposed so the
-  /// admin UI can stream progress updates between files.
+  /// Copies video file(s) into the content folder.
+  ///
+  /// When [targetSectionId] is set (normal admin flow), only the first file is
+  /// used and it is stored as that section's `video.mp4`, replacing any
+  /// existing file. The filename does not need to match the gallery name.
+  ///
+  /// When [targetSectionId] is null, legacy behaviour: each file is routed by
+  /// [matchSectionId] on the filename (used by tooling/tests).
   Future<ImportResult> importFiles(
+    List<PlatformFile> files, {
+    String? targetSectionId,
+    void Function(int done, int total)? onProgress,
+  }) async {
+    if (targetSectionId != null) {
+      return _importForSection(
+        files,
+        targetSectionId,
+        onProgress: onProgress,
+      );
+    }
+    return _importByFilename(files, onProgress: onProgress);
+  }
+
+  Future<ImportResult> _importForSection(
+    List<PlatformFile> files,
+    String sectionId, {
+    void Function(int done, int total)? onProgress,
+  }) async {
+    if (files.isEmpty) return const ImportResult.cancelled();
+
+    final skipped = <SkippedFile>[];
+    for (final extra in files.skip(1)) {
+      skipped.add(
+        SkippedFile(
+          extra.name,
+          'Only one video can be imported for this gallery.',
+        ),
+      );
+    }
+
+    final file = files.first;
+    onProgress?.call(0, 1);
+    final imported = <String>[];
+    final sourcePath = file.path;
+    if (sourcePath == null) {
+      skipped.insert(
+        0,
+        SkippedFile(
+          file.name,
+          'The picker did not expose a file path on this device.',
+        ),
+      );
+      onProgress?.call(1, 1);
+      return ImportResult(imported: imported, skipped: skipped);
+    }
+
+    try {
+      final destPath = repo.resolveAssetPath(sectionId, 'video.mp4');
+      final destFile = File(destPath);
+      if (!destFile.parent.existsSync()) {
+        destFile.parent.createSync(recursive: true);
+      }
+      await File(sourcePath).copy(destPath);
+      imported.add(sectionId);
+    } catch (e) {
+      skipped.insert(0, SkippedFile(file.name, describeImportError(e)));
+    }
+    onProgress?.call(1, 1);
+    return ImportResult(imported: imported, skipped: skipped);
+  }
+
+  Future<ImportResult> _importByFilename(
     List<PlatformFile> files, {
     void Function(int done, int total)? onProgress,
   }) async {
@@ -97,7 +189,7 @@ class VideoImporter {
         await File(sourcePath).copy(destPath);
         imported.add(id);
       } catch (e) {
-        skipped.add(SkippedFile(file.name, e.toString()));
+        skipped.add(SkippedFile(file.name, describeImportError(e)));
       }
       done++;
     }
@@ -108,8 +200,7 @@ class VideoImporter {
   /// Maps a filename to a section ID by looking for known gallery slugs as a
   /// case-insensitive substring. Returns null when no match is found.
   ///
-  /// Aliases are honoured (e.g. `livingstone.mp4` → `david_livingstone`); the
-  /// longest matching key wins so `david_livingstone.mp4` doesn't mis-route.
+  /// Used only when [importFiles] is called without [targetSectionId].
   static String? matchSectionId(String filename) {
     final lower = filename.toLowerCase();
     const aliases = <String, String>{

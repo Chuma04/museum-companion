@@ -1,0 +1,16 @@
+{
+  "id": "plant_diversity",
+  "title": "Plant Diversity",
+  "intro": "",
+  "video": "video.mp4",
+  "poster": "poster.jpg",
+  "accent": "#5A7A2F",
+  "subTopics": [
+    "sub_intro",
+    "sub_provinces_hub",
+    "sub_importance_hub",
+    "sub_threats_hub",
+    "sub_conservation_hub",
+    "sub_protected_hub"
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "id": "sub_protected_hub",
+  "title": "Protected Areas",
+  "intro": "Zambia's protected areas system includes forest reserves, national parks, game management areas, and other designated sites.",
+  "kind": "hub",
+  "children": [
+    "sub_prot_forest_reserves",
+    "sub_prot_national_parks",
+    "sub_prot_gmas",
+    "sub_prot_other"
+  ]
+}

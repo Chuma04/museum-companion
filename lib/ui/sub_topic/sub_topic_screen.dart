@@ -9,7 +9,9 @@ import '../../models/sub_topic.dart';
 import '../../router/routes.dart';
 import '../../state/providers.dart';
 import 'pagination_dots.dart';
+import 'swipe_for_more_hint.dart';
 import 'slide_view.dart';
+import 'topic_hub_screen.dart';
 
 class SubTopicScreen extends ConsumerStatefulWidget {
   const SubTopicScreen({
@@ -26,32 +28,18 @@ class SubTopicScreen extends ConsumerStatefulWidget {
 }
 
 class _SubTopicScreenState extends ConsumerState<SubTopicScreen> {
-  // Forward = "Next topic", reverse = "Previous topic". Used to set the
-  // shared-axis transition direction.
   bool _forward = true;
 
   @override
   Widget build(BuildContext context) {
     final section = ref.watch(sectionByIdProvider(widget.sectionId));
     final accent = section?.accent ?? Tokens.orangeDeep;
-
-    final topicIds = section?.subTopicIds ?? const <String>[];
-    final currentIndex = topicIds.indexOf(widget.topicId);
-    final prevTopicId =
-        (currentIndex > 0) ? topicIds[currentIndex - 1] : null;
-    final nextTopicId =
-        (currentIndex >= 0 && currentIndex < topicIds.length - 1)
-            ? topicIds[currentIndex + 1]
-            : null;
+    final repo = ref.read(contentRepositoryProvider);
 
     return Theme(
       data: AppTheme.build(sectionAccent: accent),
       child: Scaffold(
         backgroundColor: Tokens.parchment,
-        // PageTransitionSwitcher swaps the inner content with a shared-axis
-        // animation whenever the topicId key changes — this is what gives us
-        // a smooth slide between sub-topics, since go_router doesn't animate
-        // same-route parameter changes on its own.
         body: PageTransitionSwitcher(
           duration: const Duration(milliseconds: 320),
           reverse: !_forward,
@@ -63,21 +51,36 @@ class _SubTopicScreenState extends ConsumerState<SubTopicScreen> {
               child: child,
             );
           },
-          child: _TopicPane(
-            // Key changes per topic — that's the trigger PageTransitionSwitcher
-            // watches to run the animation.
+          child: FutureBuilder<SubTopic>(
             key: ValueKey('${widget.sectionId}-${widget.topicId}'),
-            sectionId: widget.sectionId,
-            topicId: widget.topicId,
-            accent: accent,
-            prevTopicId: prevTopicId,
-            nextTopicId: nextTopicId,
-            onJumpToTopic: (newTopicId, isForward) {
-              setState(() => _forward = isForward);
-              context.go(Routes.subTopic(widget.sectionId, newTopicId));
+            future: repo.loadSubTopic(
+              sectionId: widget.sectionId,
+              subTopicId: widget.topicId,
+            ),
+            builder: (context, snap) {
+              if (!snap.hasData) {
+                return const Center(child: CircularProgressIndicator());
+              }
+              final topic = snap.data!;
+              if (topic.isHub) {
+                return TopicHubPane(
+                  sectionId: widget.sectionId,
+                  topic: topic,
+                  accent: accent,
+                  onBack: () =>
+                      context.go(Routes.section(widget.sectionId)),
+                );
+              }
+              return _StoryTopicPane(
+                sectionId: widget.sectionId,
+                topic: topic,
+                accent: accent,
+                onJumpToTopic: (newTopicId, isForward) {
+                  setState(() => _forward = isForward);
+                  context.go(Routes.subTopic(widget.sectionId, newTopicId));
+                },
+              );
             },
-            onBackToSection: () =>
-                context.go(Routes.section(widget.sectionId)),
           ),
         ),
       ),
@@ -85,35 +88,71 @@ class _SubTopicScreenState extends ConsumerState<SubTopicScreen> {
   }
 }
 
-/// One sub-topic's worth of content. Lives inside `PageTransitionSwitcher` so
-/// it can animate in/out as a unit when the visitor jumps between topics.
-class _TopicPane extends ConsumerStatefulWidget {
-  const _TopicPane({
-    super.key,
+String _siblingJumpLabel(String sectionId, SubTopic topic) {
+  if (topic.parentId == 'sub_provinces_hub') return 'Province';
+  if (sectionId == 'snakes_gallery') return 'Specie';
+  return 'Topic';
+}
+
+class _StoryTopicPane extends ConsumerStatefulWidget {
+  const _StoryTopicPane({
     required this.sectionId,
-    required this.topicId,
+    required this.topic,
     required this.accent,
-    required this.prevTopicId,
-    required this.nextTopicId,
     required this.onJumpToTopic,
-    required this.onBackToSection,
   });
 
   final String sectionId;
-  final String topicId;
+  final SubTopic topic;
   final Color accent;
-  final String? prevTopicId;
-  final String? nextTopicId;
   final void Function(String topicId, bool isForward) onJumpToTopic;
-  final VoidCallback onBackToSection;
 
   @override
-  ConsumerState<_TopicPane> createState() => _TopicPaneState();
+  ConsumerState<_StoryTopicPane> createState() => _StoryTopicPaneState();
 }
 
-class _TopicPaneState extends ConsumerState<_TopicPane> {
+class _StoryTopicPaneState extends ConsumerState<_StoryTopicPane> {
   final _controller = PageController();
   int _index = 0;
+  List<String>? _siblingIds;
+  String? _backTopicId;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadNavigation();
+  }
+
+  @override
+  void didUpdateWidget(_StoryTopicPane oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.topic.id != widget.topic.id) {
+      _loadNavigation();
+    }
+  }
+
+  Future<void> _loadNavigation() async {
+    final repo = ref.read(contentRepositoryProvider);
+    final section = ref.read(sectionByIdProvider(widget.sectionId));
+    List<String> siblings;
+    String? backId;
+    if (widget.topic.parentId != null) {
+      final parent = await repo.loadSubTopic(
+        sectionId: widget.sectionId,
+        subTopicId: widget.topic.parentId!,
+      );
+      siblings = parent.children;
+      backId = parent.id;
+    } else {
+      siblings = section?.subTopicIds ?? const [];
+      backId = null;
+    }
+    if (!mounted) return;
+    setState(() {
+      _siblingIds = siblings;
+      _backTopicId = backId;
+    });
+  }
 
   @override
   void dispose() {
@@ -124,102 +163,120 @@ class _TopicPaneState extends ConsumerState<_TopicPane> {
   @override
   Widget build(BuildContext context) {
     final repo = ref.read(contentRepositoryProvider);
-    return SafeArea(
-      child: FutureBuilder<SubTopic>(
-        future: repo.loadSubTopic(
-          sectionId: widget.sectionId,
-          subTopicId: widget.topicId,
-        ),
-        builder: (context, snap) {
-          if (!snap.hasData) {
-            return const Center(child: CircularProgressIndicator());
-          }
-          final topic = snap.data!;
-          return Column(
+    final siblings = _siblingIds;
+    final currentIndex = siblings?.indexOf(widget.topic.id) ?? -1;
+    final prevTopicId = siblings != null && currentIndex > 0
+        ? siblings[currentIndex - 1]
+        : null;
+    final nextTopicId = (currentIndex >= 0 &&
+            siblings != null &&
+            currentIndex < siblings.length - 1)
+        ? siblings[currentIndex + 1]
+        : null;
+
+    void onBack() {
+      if (_backTopicId != null) {
+        context.go(Routes.subTopic(widget.sectionId, _backTopicId!));
+      } else {
+        context.go(Routes.section(widget.sectionId));
+      }
+    }
+
+    final siblingLabel = _siblingJumpLabel(widget.sectionId, widget.topic);
+
+    return Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(8, 12, 16, 4),
+          child: Row(
             children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(8, 12, 16, 4),
-                child: Row(
-                  children: [
-                    IconButton.filledTonal(
-                      icon: const Icon(Icons.arrow_back_rounded),
-                      iconSize: 28,
-                      tooltip: 'Back to section',
-                      onPressed: widget.onBackToSection,
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Text(
-                        topic.title,
-                        style: Theme.of(context).textTheme.headlineLarge,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
-                  ],
+              IconButton.filledTonal(
+                icon: const Icon(Icons.arrow_back_rounded),
+                iconSize: 28,
+                tooltip: _backTopicId != null ? 'Back to list' : 'Back to section',
+                onPressed: onBack,
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  widget.topic.title,
+                  style: Theme.of(context).textTheme.headlineLarge,
+                  overflow: TextOverflow.ellipsis,
                 ),
               ),
-              Expanded(
-                child: PageView.builder(
+            ],
+          ),
+        ),
+        Expanded(
+          child: widget.topic.slides.isEmpty
+              ? Center(
+                  child: Text(
+                    'No slides available.',
+                    style: Theme.of(context).textTheme.bodyLarge,
+                  ),
+                )
+              : PageView.builder(
                   controller: _controller,
                   onPageChanged: (i) => setState(() => _index = i),
-                  itemCount: topic.slides.length,
+                  itemCount: widget.topic.slides.length,
                   itemBuilder: (context, i) {
-                    final slide = topic.slides[i];
+                    final slide = widget.topic.slides[i];
                     return SlideView(
                       slide: slide,
                       imageFilePath: repo.resolveSubTopicAssetPath(
                         widget.sectionId,
-                        widget.topicId,
+                        widget.topic.id,
                         slide.image,
                       ),
                     );
                   },
                 ),
-              ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 0, 16, 20),
-                child: Row(
+        ),
+        if (widget.topic.slides.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 20),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (widget.topic.slides.length > 1) ...[
+                  Center(child: SwipeForMoreHint(color: widget.accent)),
+                  const SizedBox(height: 8),
+                ],
+                Row(
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
                     _TopicJumpButton(
-                      label: 'Previous topic',
+                      label: 'Previous $siblingLabel',
                       icon: Icons.arrow_back_rounded,
                       iconOnLeft: true,
                       accent: widget.accent,
-                      onPressed: widget.prevTopicId == null
+                      onPressed: prevTopicId == null
                           ? null
-                          : () => widget.onJumpToTopic(
-                                widget.prevTopicId!,
-                                false,
-                              ),
+                          : () => widget.onJumpToTopic(prevTopicId, false),
                     ),
                     Expanded(
                       child: Center(
                         child: PaginationDots(
-                          count: topic.slides.length,
+                          count: widget.topic.slides.length,
                           activeIndex: _index,
                         ),
                       ),
                     ),
                     _TopicJumpButton(
-                      label: 'Next topic',
+                      label: 'Next $siblingLabel',
                       icon: Icons.arrow_forward_rounded,
                       iconOnLeft: false,
                       accent: widget.accent,
-                      onPressed: widget.nextTopicId == null
+                      onPressed: nextTopicId == null
                           ? null
-                          : () => widget.onJumpToTopic(
-                                widget.nextTopicId!,
-                                true,
-                              ),
+                          : () => widget.onJumpToTopic(nextTopicId, true),
                     ),
                   ],
                 ),
-              ),
-            ],
-          );
-        },
-      ),
+              ],
+            ),
+          ),
+      ],
     );
   }
 }

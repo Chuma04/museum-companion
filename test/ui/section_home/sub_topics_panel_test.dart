@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:livingstone_museum/models/section.dart';
 import 'package:livingstone_museum/ui/section_home/sub_topics_panel.dart';
@@ -16,17 +17,19 @@ void main() {
       subTopicIds: ['sub_beetles', 'sub_butterflies'],
     );
     await tester.pumpWidget(
-      MaterialApp(
-        home: Scaffold(
-          body: SubTopicsPanel(
+      ProviderScope(
+        child: MaterialApp(
+          home: Scaffold(
+            body: SubTopicsPanel(
             section: section,
             subTopicTitles: const {
               'sub_beetles': 'Beetles',
               'sub_butterflies': 'Butterflies',
             },
-            resolveThumbnailPath: (sectionId, topicId, asset) =>
-                '/tmp/$topicId/$asset',
+            resolveThumbnailPath: (sectionId, topicId) =>
+                '/tmp/$topicId/images/01.jpg',
             onSubTopicTap: (_) {},
+            ),
           ),
         ),
       ),

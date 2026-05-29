@@ -12,7 +12,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
-          videoControllerCacheProvider.overrideWithValue(cache),
+          videoControllerCacheProvider.overrideWith((ref) => cache),
         ],
         child: const MaterialApp(
           home: Scaffold(body: VideoControlsPanel()),
@@ -31,7 +31,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
-          videoControllerCacheProvider.overrideWithValue(cache),
+          videoControllerCacheProvider.overrideWith((ref) => cache),
         ],
         child: const MaterialApp(
           home: Scaffold(body: VideoControlsPanel()),

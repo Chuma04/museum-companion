@@ -1,0 +1,18 @@
+{
+  "id": "sub_provinces_hub",
+  "title": "Unique Plants by Province",
+  "intro": "Zambia is home to a rich diversity of plant life estimated at around 3,788 species. This number includes trees, shrubs, herbaceous plants, sedges and lower plants. Zambia is highly dependent on the exploitation of biological resources for the livelihood of the majority of its people especially those living in rural areas.\u00a0It\u2019s plant diversity is therefore appreciated uniquely in it\u2019s various provinces based on the plant species that are present there. From wild fruits, edible plants, medicinal plants, plants with construction properties, fuel wood, or serving as sources of livelihood, each province has something unique to offer.\n\nUNIQUE PLANTS IN EACH PROVINCE OF ZAMBIA",
+  "kind": "hub",
+  "children": [
+    "sub_07_southern",
+    "sub_08_western",
+    "sub_09_north_western",
+    "sub_10_luapula",
+    "sub_11_northern",
+    "sub_12_muchinga",
+    "sub_13_eastern",
+    "sub_14_central",
+    "sub_15_copperbelt",
+    "sub_16_lusaka"
+  ]
+}

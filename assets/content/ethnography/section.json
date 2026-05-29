@@ -1,0 +1,13 @@
+{
+  "id": "ethnography",
+  "title": "Ethnography",
+  "intro": "The peoples of Zambia \u2014 material culture, language, ritual life.",
+  "video": "video.mp4",
+  "poster": "poster.jpg",
+  "accent": "#A8312D",
+  "subTopics": [
+    "sub_bemba",
+    "sub_mukanda",
+    "sub_nyau"
+  ]
+}

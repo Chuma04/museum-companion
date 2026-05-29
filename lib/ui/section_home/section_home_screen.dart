@@ -14,6 +14,7 @@ import '../../router/routes.dart';
 import '../../state/providers.dart';
 import 'idle_hint.dart';
 import 'logo_button.dart';
+import 'logo_corner_gradient.dart';
 import 'panel_state.dart';
 import 'sub_topics_panel.dart';
 import 'top_bar.dart';
@@ -86,9 +87,8 @@ class _SectionHomeScreenState extends ConsumerState<SectionHomeScreen>
 
   @override
   void didPopNext() {
-    // Returning from a sub-topic: stay idle. Visitor will tap a zone to bring
-    // a panel up.
-    _close();
+    // Returning from a sub-topic: show the topics strip with the normal fade timer.
+    _open(PanelState.subtopics);
   }
 
   @override
@@ -184,6 +184,7 @@ class _Body extends ConsumerWidget {
             ),
           ),
         ),
+        const LogoCornerGradient(),
         // Layer: invisible tap zones. 40% left = controls; 60% right = topics.
         // Sits below the panel layer in the stack, so taps land here only when
         // they don't hit the open panel.
@@ -251,8 +252,7 @@ class _Body extends ConsumerWidget {
                       PanelState.subtopics => SubTopicsPanel(
                           section: section,
                           subTopicTitles: subTopicTitles,
-                          resolveThumbnailPath:
-                              repo.resolveSubTopicAssetPath,
+                          resolveThumbnailPath: repo.resolveSubTopicThumbnailPath,
                           onSubTopicTap: (topicId) {
                             onPanelTouch();
                             context.go(

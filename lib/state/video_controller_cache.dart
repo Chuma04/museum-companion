@@ -1,10 +1,12 @@
+import 'dart:async';
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:video_player/video_player.dart';
 
 import 'video_reset_decision.dart';
 
-class VideoControllerCache {
+class VideoControllerCache extends ChangeNotifier {
   VideoPlayerController? _current;
   String? _currentKey;
   bool _touchedSinceLastReset = false;
@@ -27,6 +29,7 @@ class VideoControllerCache {
     await controller.initialize();
     _current = controller;
     _currentKey = key;
+    notifyListeners();
     return controller;
   }
 
@@ -79,6 +82,19 @@ class VideoControllerCache {
   }
 
   Future<void> disposeAll() async {
+    await _releaseController();
+    notifyListeners();
+  }
+
+  /// Provider teardown — release the video without notifying (notifier is
+  /// shutting down).
+  @override
+  void dispose() {
+    unawaited(_releaseController());
+    super.dispose();
+  }
+
+  Future<void> _releaseController() async {
     await _current?.dispose();
     _current = null;
     _currentKey = null;

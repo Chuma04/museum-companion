@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -15,6 +17,9 @@ import 'pin_pad.dart';
 /// wider than this regardless of tablet orientation.
 const double _containerMaxWidth = 720;
 
+/// Admin screen times out after this duration of inactivity.
+const Duration _adminIdleTimeout = Duration(seconds: 15);
+
 class AdminScreen extends ConsumerStatefulWidget {
   const AdminScreen({super.key});
 
@@ -25,6 +30,7 @@ class AdminScreen extends ConsumerStatefulWidget {
 class _AdminScreenState extends ConsumerState<AdminScreen> {
   bool _unlocked = false;
   IdleTimerController? _idleTimer;
+  Timer? _adminTimer;
 
   @override
   void initState() {
@@ -37,18 +43,34 @@ class _AdminScreenState extends ConsumerState<AdminScreen> {
     final timer = ref.read(idleTimerControllerProvider);
     timer.pause();
     _idleTimer = timer;
+    _resetAdminTimer();
   }
 
   @override
   void dispose() {
+    _adminTimer?.cancel();
     _idleTimer?.resume();
     super.dispose();
+  }
+
+  void _resetAdminTimer() {
+    _adminTimer?.cancel();
+    _adminTimer = Timer(_adminIdleTimeout, _onAdminTimeout);
+  }
+
+  void _onAdminTimeout() {
+    if (!mounted) return;
+    final id = ref.read(tabletConfigProvider).valueOrNull?.homeSectionId;
+    context.go(id == null ? Routes.firstRun : Routes.section(id));
   }
 
   @override
   Widget build(BuildContext context) {
     final configAsync = ref.watch(tabletConfigProvider);
-    return Scaffold(
+    return Listener(
+      onPointerDown: (_) => _resetAdminTimer(),
+      onPointerMove: (_) => _resetAdminTimer(),
+      child: Scaffold(
       appBar: AppBar(
         title: const Text('Admin'),
         leading: IconButton(
@@ -70,6 +92,7 @@ class _AdminScreenState extends ConsumerState<AdminScreen> {
               ),
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (e, _) => Center(child: Text('Error: $e')),
+      ),
       ),
     );
   }
@@ -104,9 +127,12 @@ class _FormState extends ConsumerState<_Form> {
     context.go(Routes.section(_sectionId));
   }
 
-  Future<void> _importVideos() async {
+  Future<void> _importVideo() async {
+    final sectionTitle = ref.read(contentProvider).valueOrNull
+            ?.sectionsById[_sectionId]?.title ??
+        _sectionId;
     final picked = await FilePicker.platform.pickFiles(
-      allowMultiple: true,
+      allowMultiple: false,
       type: FileType.custom,
       allowedExtensions: const ['mp4', 'mov'],
     );
@@ -116,24 +142,38 @@ class _FormState extends ConsumerState<_Form> {
     final result = await showDialog<ImportResult>(
       context: context,
       barrierDismissible: false,
-      builder: (_) =>
-          _ImportingDialog(files: picked.files, importer: importer),
+      builder: (_) => _ImportingDialog(
+        files: picked.files,
+        importer: importer,
+        sectionId: _sectionId,
+      ),
     );
     if (!mounted || result == null) return;
+    if (result.imported.isNotEmpty) {
+      await ref.read(videoControllerCacheProvider).disposeAll();
+    }
     ref.invalidate(contentProvider);
+    if (!mounted) return;
     await showDialog<void>(
       context: context,
-      builder: (_) => _ImportResultDialog(result: result),
+      builder: (_) => _ImportResultDialog(
+        result: result,
+        sectionTitle: sectionTitle,
+      ),
     );
   }
 
-  Future<void> _confirmReset() async {
+  Future<void> _clearVideo() async {
+    final sectionTitle = ref.read(contentProvider).valueOrNull
+            ?.sectionsById[_sectionId]?.title ??
+        _sectionId;
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Reset content?'),
-        content: const Text(
-          'Wipes the external content folder and re-seeds from the APK bundle.',
+        title: const Text('Clear gallery video?'),
+        content: Text(
+          'Remove the backdrop video for $sectionTitle from this tablet? '
+          'You can import a new video afterward. This frees storage space.',
         ),
         actions: [
           TextButton(
@@ -142,15 +182,33 @@ class _FormState extends ConsumerState<_Form> {
           ),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Reset'),
+            style: FilledButton.styleFrom(
+              backgroundColor: Theme.of(ctx).colorScheme.error,
+              foregroundColor: Theme.of(ctx).colorScheme.onError,
+            ),
+            child: const Text('Clear video'),
           ),
         ],
       ),
     );
-    if (ok == true) {
-      await ref.read(contentRepositoryProvider).resetFromBundle();
-      ref.invalidate(contentProvider);
-    }
+    if (ok != true || !mounted) return;
+
+    final importer =
+        VideoImporter(repo: ref.read(contentRepositoryProvider));
+    final result = await importer.clearSectionVideo(_sectionId);
+    await ref.read(videoControllerCacheProvider).disposeAll();
+    ref.invalidate(contentProvider);
+    if (!mounted) return;
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          result.removed
+              ? 'Video removed for $sectionTitle.'
+              : 'No video file was stored for $sectionTitle.',
+        ),
+      ),
+    );
   }
 
   @override
@@ -269,15 +327,16 @@ class _FormState extends ConsumerState<_Form> {
                       Divider(color: scheme.outlineVariant),
                       const SizedBox(height: 16),
                       const _SectionHeader(
-                        title: 'Maintenance',
+                        title: 'Gallery video',
                         subtitle:
-                            'Replace gallery videos or roll content back to '
-                            'the bundled defaults.',
+                            'Import one video for the gallery selected above. '
+                            'A new import replaces the previous file. If import '
+                            'fails for lack of space, clear the current video first.',
                       ),
                       const SizedBox(height: 12),
                       FilledButton.tonalIcon(
                         icon: const Icon(Icons.video_library_outlined),
-                        label: const Text('Import videos'),
+                        label: const Text('Import video'),
                         style: FilledButton.styleFrom(
                           padding: const EdgeInsets.symmetric(
                             horizontal: 20,
@@ -287,14 +346,12 @@ class _FormState extends ConsumerState<_Form> {
                             borderRadius: BorderRadius.circular(12),
                           ),
                         ),
-                        onPressed: _importVideos,
+                        onPressed: _importVideo,
                       ),
                       const SizedBox(height: 12),
                       OutlinedButton.icon(
-                        icon: const Icon(Icons.refresh),
-                        label: const Text(
-                          'Reset content from bundled defaults',
-                        ),
+                        icon: const Icon(Icons.delete_outline),
+                        label: const Text('Clear current video'),
                         style: OutlinedButton.styleFrom(
                           foregroundColor: scheme.error,
                           side: BorderSide(color: scheme.error),
@@ -306,7 +363,7 @@ class _FormState extends ConsumerState<_Form> {
                             borderRadius: BorderRadius.circular(12),
                           ),
                         ),
-                        onPressed: _confirmReset,
+                        onPressed: _clearVideo,
                       ),
                     ],
                   ),
@@ -352,10 +409,15 @@ class _SectionHeader extends StatelessWidget {
 }
 
 class _ImportingDialog extends StatefulWidget {
-  const _ImportingDialog({required this.files, required this.importer});
+  const _ImportingDialog({
+    required this.files,
+    required this.importer,
+    required this.sectionId,
+  });
 
   final List<PlatformFile> files;
   final VideoImporter importer;
+  final String sectionId;
 
   @override
   State<_ImportingDialog> createState() => _ImportingDialogState();
@@ -374,6 +436,7 @@ class _ImportingDialogState extends State<_ImportingDialog> {
   Future<void> _run() async {
     final result = await widget.importer.importFiles(
       widget.files,
+      targetSectionId: widget.sectionId,
       onProgress: (done, _) {
         if (!mounted) return;
         setState(() => _done = done);
@@ -387,7 +450,7 @@ class _ImportingDialogState extends State<_ImportingDialog> {
   Widget build(BuildContext context) {
     final progress = _total == 0 ? null : _done / _total;
     return AlertDialog(
-      title: const Text('Importing videos'),
+      title: const Text('Importing video'),
       content: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -402,14 +465,13 @@ class _ImportingDialogState extends State<_ImportingDialog> {
 }
 
 class _ImportResultDialog extends StatelessWidget {
-  const _ImportResultDialog({required this.result});
+  const _ImportResultDialog({
+    required this.result,
+    required this.sectionTitle,
+  });
 
   final ImportResult result;
-
-  static String _titleize(String id) => id
-      .split('_')
-      .map((s) => s.isEmpty ? s : '${s[0].toUpperCase()}${s.substring(1)}')
-      .join(' ');
+  final String sectionTitle;
 
   @override
   Widget build(BuildContext context) {
@@ -417,7 +479,7 @@ class _ImportResultDialog extends StatelessWidget {
     final hasImports = result.imported.isNotEmpty;
     final hasSkipped = result.skipped.isNotEmpty;
     return AlertDialog(
-      title: Text(hasImports ? 'Videos imported' : 'No videos imported'),
+      title: Text(hasImports ? 'Video imported' : 'Video not imported'),
       content: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 480),
         child: SingleChildScrollView(
@@ -427,15 +489,9 @@ class _ImportResultDialog extends StatelessWidget {
             children: [
               if (hasImports) ...[
                 Text(
-                  'Successfully imported:',
-                  style: Theme.of(context).textTheme.titleSmall,
+                  'The backdrop video for $sectionTitle has been updated.',
+                  style: Theme.of(context).textTheme.bodyLarge,
                 ),
-                const SizedBox(height: 6),
-                for (final id in result.imported)
-                  Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 2),
-                    child: Text('• ${_titleize(id)}'),
-                  ),
               ],
               if (hasSkipped) ...[
                 if (hasImports) const SizedBox(height: 16),

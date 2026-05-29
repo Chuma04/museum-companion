@@ -49,8 +49,9 @@ class _FakeRepo implements ContentRepository {
     String relativeAssetPath,
   ) =>
       '';
+
   @override
-  Future<void> resetFromBundle() async {}
+  String resolveSubTopicThumbnailPath(String sectionId, String topicId) => '';
 }
 
 void main() {

@@ -1,0 +1,20 @@
+{
+  "id": "sub_threats_hub",
+  "title": "Threats to Plant Life",
+  "intro": "THREATS TO PLANT LIFE",
+  "kind": "hub",
+  "children": [
+    "sub_thr_1_deforestation_and_habitat_destruction",
+    "sub_thr_2_invasive_species",
+    "sub_thr_3_overharvesting_and_unsustainable_agric",
+    "sub_thr_4_fire_regimes",
+    "sub_thr_5_genetic_erosion",
+    "sub_thr_8_urbanization_and_infrastructure_develo",
+    "sub_thr_land_degradation_and_soil_erosion",
+    "sub_thr_6_climate_change",
+    "sub_thr_7_pollution",
+    "sub_thr_8_pests_and_diseases",
+    "sub_thr_9_mining_and_extractive_activities",
+    "sub_thr_11_climate_extremes"
+  ]
+}

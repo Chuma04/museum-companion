@@ -1,0 +1,29 @@
+{
+  "id": "snakes_gallery",
+  "title": "Snakes Gallery",
+  "intro": "Africa's serpents \u2014 venomous, constrictor, and harmless alike.",
+  "video": "video.mp4",
+  "poster": "poster.jpg",
+  "accent": "#7A4A24",
+  "subTopics": [
+    "sub_01_black_mamba_dendroaspis_polyle",
+    "sub_02_puff_adder_bitis_arietans",
+    "sub_03_mozambique_spitting_cobra_naja",
+    "sub_04_forest_cobra_naja_melanoleuca",
+    "sub_05_boomslang_dispholidus_typus",
+    "sub_06_gaboon_adder_bitis_gabonica",
+    "sub_07_bibron_s_stiletto_snake_atract",
+    "sub_08_anchieta_s_cobra_naja_anchieta",
+    "sub_09_banded_water_cobra_naja_annula",
+    "sub_10_black_necked_spitting_cobra_na",
+    "sub_11_southern_twig_snake_thelotorni",
+    "sub_12_eastern_vine_snake",
+    "sub_13_forest_vine_snake_thelotornis_",
+    "sub_14_nose_horned_viper",
+    "sub_15_snouted_cobra",
+    "sub_16_brown_forest_cobra_naja_subful",
+    "sub_17_southern_african_python_python",
+    "sub_18_blanding_s_tree_snake_toxicodr",
+    "sub_19_snake_bite_management"
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "slides": [
+    {
+      "image": "images/01.jpg",
+      "title": "Entomology Section",
+      "body": "Entomology is a science that deals with study of insects. The Livingstone Museum Entomology section subscribes to Entomology that includes many forms of invertebrates. Invertebrates are animals that do not possess a backbone in their structure. Examples include insects, Arachnids, crustaceans and myriapods."
+    },
+    {
+      "image": "images/02.jpg",
+      "title": "Entomology Section",
+      "body": "Entomological studies are helpful in diverse fields, such as agriculture to increase pollinators and control pests."
+    },
+    {
+      "image": "images/03.jpg",
+      "title": "Entomology Section",
+      "body": "In medicine to combat disease vectors, domestic pest control, and even in forensic investigations."
+    }
+  ]
+}
